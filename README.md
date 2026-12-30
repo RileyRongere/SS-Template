@@ -1,21 +1,18 @@
-# Initial Setup Needed
+# Smartsheet Export
+
+## Setup
+
+Follow the [Smartsheet Export Setup Guide (Windows 11)](https://republicservices.sharepoint.com/:w:/r/teams/IT-PMO/_layouts/15/Doc.aspx?sourcedoc=%7BC054A661-FFE3-46CB-8469-4CDAD332ADF5%7D&file=Smartsheet_Export_Setup_Guide_Windows11.docx&action=default&mobileredirect=true).
+
 ## Multiple projects
-
-Place a `.env` file beside `ss_export.py` or `ss_export.exe`:
-
-```dotenv
-SMARTSHEET_TOKEN=your_token_here
-SMARTSHEET_ASSET_ID=1111111111111111,2222222222222222
-```
 
 Each asset ID must identify a project **workspace**, not a sheet. A single ID
 remains supported. The same token must have access to each workspace, its folders,
 and its Project Schedule sheet. Existing operating-system environment
-variables take priority over `.env`; clear them if you want to use the file.
+variables take priority over `.env`.
 
-Replace the old `SMARTSHEET_SHEET_ID` setting with `SMARTSHEET_ASSET_ID` and
-workspace IDs. Sheet IDs are no longer read. No project name or expected-name
-setting is required: the workspace API `name` supplies the project title.
+No project name or expected-name setting is required: the workspace API `name`
+supplies the project title.
 
 For each workspace, the exporter finds **Project Schedule** directly in the
 workspace or in its nested folders. Matching is case-insensitive and ignores
@@ -76,9 +73,6 @@ spaces and periods are removed from the filename prefix. The project title insid
 the exports is unchanged. Same-day data exports and the project summary overwrite
 their previous versions; data exports from earlier dates remain available.
 
-Run the updated script with `python ss_export.py`. The bundled executable is not
-updated automatically; rebuild it to use these changes from `ss_export.bat`.
-
 ## Standalone asset-name test
 
 `PortfolioNameTest/asset_name.py` reads only the `.env` beside that script,
@@ -112,37 +106,6 @@ Run the isolated tests without a token or API access:
 ```powershell
 python -m unittest PortfolioNameTest.test_asset_name
 ```
-
-## Commands to run to clear variables
-
-### Powershell
-
-```
-$env:REQUESTS_CA_BUNDLE=""
-$env:SSL_CERT_FILE=""
-$env:CURL_CA_BUNDLE=""
-```
-
-### Batch file in Windows
-
-```batch file in windows
-@set REQUESTS_CA_BUNDLE=
-@set SSL_CERT_FILE=
-@set CURL_CA_BUNDLE=
-```
-
-### If encounter an error like below it is usually related to one of these three variable above.
-
-```ps
-PS C:\Users\WaldoDa1\OneDrive - Republic Services\test> pip install pyinstaller
-WARNING: Cache entry deserialization failed, entry ignored
-WARNING: There was an error checking the latest version of pip.
-Defaulting to user installation because normal site-packages is not writeable
-WARNING: Cache entry deserialization failed, entry ignored
-ERROR: Could not install packages due to an OSError: Could not find a suitable TLS CA certificate bundle, invalid path:
-```
-You can type echo %CURL_CA_BUNDLE% (any of the above environment variables) to ensure nothing is set to cause this error.  If the output comes back as empty or %CURL_CA_BUNDLE%, you should be fine.  Any other value, run the set commands above.
-
 
 ## Compilation: This python script was compiled (modules are case sensitive) using the command line below.
 
