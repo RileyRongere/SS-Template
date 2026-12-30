@@ -1,0 +1,63 @@
+name: Build macOS executable
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ss_export.py
+      - requirements.txt
+      - .github/workflows/build-macos.yml
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pyinstaller
+
+      - name: Build
+        run: python -m PyInstaller --onefile --clean --noconfirm ss_export.py
+
+      - name: Smoke test
+        # Without a .env the exporter should start, report missing configuration, and exit 1.
+        run: |
+          set +e
+          output="$(./dist/ss_export 2>&1)"
+          status=$?
+          set -e
+          echo "$output"
+          file dist/ss_export | grep -q "${{ matrix.arch }}"
+          test "$status" -eq 1
+          echo "$output" | grep -q "Configure SMARTSHEET_TOKEN"
+
+      - name: Package
+        # Zip manually so the executable permission survives the artifact download.
+        run: |
+          mkdir -p package
+          cp dist/ss_export package/
+          cp .env.example package/
+          chmod +x package/ss_export
+          cd package
+          zip -X ../ss_export-macos-${{ matrix.arch }}.zip ss_export .env.example
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ss_export-macos-${{ matrix.arch }}
+          path: ss_export-macos-${{ matrix.arch }}.zip
